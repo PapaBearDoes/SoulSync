@@ -131,12 +131,16 @@ export function ManagerPage() {
   const [selected, setSelected] = useState<Set<number>>(() => new Set());
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ kind: 'movie' | 'show'; id: number } | null>(null);
-  const [columns, setColumns] = useState<Record<Side, ColumnId[]>>(() =>
+  const [columns, setColumns] = useState<Partial<Record<Side, ColumnId[]>>>(() =>
     remembered('vmgr:columns', {
       movies: defaultColumns('movies'),
       shows: defaultColumns('shows'),
+      anime: defaultColumns('anime'),
     }),
   );
+  /** an anime library is usable: the Anime tab is offered (every facets
+   *  answer says, whichever side it is for) */
+  const [animeSide, setAnimeSide] = useState(false);
   const [scan, setScan] = useState<{ running: boolean; label: string }>({
     running: false,
     label: '',
@@ -146,7 +150,9 @@ export function ManagerPage() {
   const [undoable, setUndoable] = useState<Undoable | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [posterSize, setPosterSize] = useCardSize('vmgr:posterSize', POSTER_SIZES);
-  const side: Side = tab === 'shows' ? 'shows' : 'movies';
+  const side: Side = tab === 'shows' || tab === 'anime' ? tab : 'movies';
+  // columns remembered before the Anime tab existed have none for it
+  const sideColumns = columns[side] ?? defaultColumns(side);
   const requestRef = useRef(0);
 
   /** nothing from the list being left stays on screen while the next one
@@ -189,7 +195,19 @@ export function ManagerPage() {
     if (tab === 'channels' || restricted) return;
     let live = true;
     fetchFacets(side)
-      .then((f) => live && setFacets(f))
+      .then((f) => {
+        if (!live) return;
+        setAnimeSide(Boolean(f.anime_side));
+        if (side === 'anime' && !f.anime_side) {
+          // no anime library (any more): a remembered Anime tab or a saved
+          // Anime view opens Shows, which lists every show
+          setTab('shows');
+          remember('vmgr:tab', 'shows');
+          clearRows();
+          return;
+        }
+        setFacets(f);
+      })
       .catch((e: unknown) => {
         if (live && e instanceof ManagerError && e.status === 403) setRestricted(true);
       });
@@ -332,7 +350,7 @@ export function ManagerPage() {
 
   /** a saved view puts back the side, layout, filters, sort and columns */
   const applyView = (state: SavedView['state']) => {
-    const nextTab: Tab = state.tab === 'shows' ? 'shows' : 'movies';
+    const nextTab: Tab = state.tab === 'shows' || state.tab === 'anime' ? state.tab : 'movies';
     const nextView: ViewMode = (['posters', 'table', 'files'] as const).includes(state.view)
       ? state.view
       : 'table';
@@ -494,6 +512,15 @@ export function ManagerPage() {
           pills={[
             { id: 'movies', label: 'Movies', count: side === 'movies' ? facets?.titles : null },
             { id: 'shows', label: 'Shows', count: side === 'shows' ? facets?.titles : null },
+            ...(animeSide || tab === 'anime'
+              ? [
+                  {
+                    id: 'anime' as Tab,
+                    label: 'Anime',
+                    count: side === 'anime' ? facets?.titles : null,
+                  },
+                ]
+              : []),
             { id: 'channels', label: 'Channels' },
           ]}
         />
@@ -527,7 +554,7 @@ export function ManagerPage() {
             </div>
             <div className={s.needsEnd}>
               <ViewsMenu
-                current={{ tab: side, view, filters, sort, columns: columns[side] }}
+                current={{ tab: side, view, filters, sort, columns: sideColumns }}
                 onApply={applyView}
               />
               <button
@@ -638,7 +665,7 @@ export function ManagerPage() {
               rows={titles}
               side={side}
               facets={facets}
-              columns={columns[side]}
+              columns={sideColumns}
               onColumns={changeColumns}
               sort={sort}
               onSort={changeSort}

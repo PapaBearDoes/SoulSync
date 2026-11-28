@@ -177,7 +177,7 @@ export interface LegacyItem {
 }
 
 export async function fetchLegacyLibrary(
-  kind: 'movies' | 'shows' | 'channels',
+  kind: Side | 'channels',
   search: string,
   sort: string,
   page: number,

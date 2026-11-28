@@ -23,6 +23,7 @@ import {
 } from './api';
 import { formatSize, noun, plural } from './format';
 import { MoveDialog } from './manager-extras';
+import { kindOf } from './types';
 import s from './video-manager.module.css';
 
 function toast(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'success') {
@@ -157,7 +158,7 @@ export function BulkBar({
   /** a run that moved files hands back what Undo would reverse */
   onDone: (undoable?: Undoable) => void;
 }) {
-  const kind: TitleKind = side === 'shows' ? 'show' : 'movie';
+  const kind: TitleKind = kindOf(side);
   const [ask, setAsk] = useState<Ask>(null);
   const [job, setJob] = useState<BulkStatus | null>(null);
   const timer = useRef<number | null>(null);
@@ -337,7 +338,7 @@ export function BulkBar({
                         <Item onSelect={() => (close(), void run('subtitles'))}>
                           Fetch missing subtitles
                         </Item>
-                        {side === 'shows' ? (
+                        {kind === 'show' ? (
                           <Item onSelect={() => (close(), setAsk({ kind: 'series' }))}>
                             Series type
                           </Item>
@@ -472,9 +473,9 @@ export function BulkBar({
         <TextDialog
           title="Content rating"
           note={`For ${ids.length.toLocaleString()} ${noun(side, ids.length)}.`}
-          placeholder={side === 'shows' ? 'TV-14' : 'PG-13'}
+          placeholder={kind === 'show' ? 'TV-14' : 'PG-13'}
           suggestions={
-            side === 'shows'
+            kind === 'show'
               ? ['TV-Y', 'TV-Y7', 'TV-G', 'TV-PG', 'TV-14', 'TV-MA']
               : ['G', 'PG', 'PG-13', 'R', 'NC-17']
           }

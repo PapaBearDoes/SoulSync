@@ -1,7 +1,12 @@
 /** the video library manager's rows (core/video/library_manager.py). */
 
-export type Side = 'movies' | 'shows';
+/** anime is a side of its own, and a show underneath: its rows' kind is
+ *  'show' in every api (detail, bulk, watchlist, wishlist, requests) */
+export type Side = 'movies' | 'shows' | 'anime';
 export type TitleKind = 'movie' | 'show';
+
+/** the kind of title a side lists */
+export const kindOf = (side: Side): TitleKind => (side === 'movies' ? 'movie' : 'show');
 export type ViewMode = 'posters' | 'table' | 'files';
 
 export interface FileFacts {
@@ -162,6 +167,8 @@ export interface Facets {
   needs: Record<Need, number>;
   quality_profiles: { id: number; name: string }[];
   libraries: { id: number; name: string }[];
+  /** an anime library is usable: the page has an Anime tab */
+  anime_side?: boolean;
 }
 
 /** the page's filters, as the query string carries them */
