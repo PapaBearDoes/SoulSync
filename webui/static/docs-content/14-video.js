@@ -253,7 +253,7 @@ The Video **Dashboard** uses the same layout as the music one.
 
 ![The video dashboard: a featured title up top, your watching and rails below](vdash-overview.jpg)
 
-- **Hero**: a greeting, your movies, shows, episodes and disk size (click one for the library), and the scan strip. **Scan** picks up what changed on your server; the **⋯** menu has a deep scan, the library, the poster manager and repair.
+- **Hero**: a greeting, your movies, shows, episodes and disk size (click one for the library), and the scan strip. With the anime folder set, anime and its episodes are counted on their own and the show numbers leave them out; the scan strip counts them apart too. **Scan** picks up what changed on your server; the **⋯** menu has a deep scan, the library, the poster manager and repair.
 - **Worker orbs**: every video enrichment worker on its own stage, the same animation as music. Hover to open them into a grid; click one to pause or resume it, or **Manage Workers** for the full view. Admins only: a member's hero has no orbs.
 - **Next up**: the calendar's billboard for the next episodes on your watchlist, each with its state. Click one to open it on the calendar.
 - **Make it yours** (admins): Overlay Studio and Collection Studio, with how much of your library has the metadata they draw on.
@@ -283,7 +283,7 @@ See [Watch State & History](#vdet-watch) for how watch state works per title.
 
 ![The Up Next rail on the video dashboard: the next video automations to run, with the watchlist and wishlist counters. Here both counters are at zero and no runs are queued](vdash-activity.jpg)
 
-**Recently added** shows what landed on your server, newest first, with **Movies** and **Shows** tabs when there's a mix. **Downloading now** appears only while something is in flight.
+**Recently added** shows what landed on your server, newest first, with **Movies** and **Shows** tabs (and **Anime**, with the anime folder set) when there's a mix. **Downloading now** appears only while something is in flight.
 
 The rail also has the next **video automations** to run, your **watchlist** and **wishlist** counts, and **open issues** / **findings to review** tiles that only show up when there's something to look at.
 `
@@ -472,7 +472,9 @@ The **Library** page shows the same library three ways. Pick one with the switch
 
 **Views** saves what is on screen (side, layout, filters, sort and columns) under a name, so "4K without subtitles" or "Kids, unwatched" is one click away. Views are saved on the server, so they follow you to another browser.
 
-For a profile that is not an admin the page stays a plain poster wall.
+**Anime.** Once the anime folder is set (Settings > Library > Folders (Video)), the library has an **Anime** tab beside Movies and Shows, with its own count, needs, columns and saved views. A show is on it when its files sit in the Anime or Anime 4K library; a show with no files yet is on it when it is anime by type (set by hand, or its server library is marked anime). **Shows** lists the rest, so every show is on exactly one tab. An anime title is still a show everywhere else: its page, bulk actions, watchlist and wishlist work as they do for any show. With no anime folder there is no Anime tab and Shows lists every show.
+
+For a profile that is not an admin the page stays a plain poster wall, with the same Anime tab. Until anime has access settings of its own it follows TV's: a profile without TV access sees no anime, and the TV rating limit holds back anime over it.
 `
         },
         {
@@ -1613,7 +1615,7 @@ The **activity button** at the bottom right opens Server Activity from any page.
 
 **Now playing** shows the server at a glance (streams, bandwidth against your upload, transcoders and CPU, and a 10 minute bandwidth line), then one card per stream. A card says who is playing what, on which device and from where, and how it plays: **Direct Play**, **Direct Stream** or **Transcode**. Open a card to see the file next to what is being sent, the reason it is converted in plain words (marked when SoulSync worked it out because Plex gives none), and the transcoder, connection, player and session. Music shows the audio quality, and audiobooks show the chapter and the whole book. From an open card you can **stop the stream with a message** on Plex (needs Plex Pass) and Jellyfin, **send a message** on Jellyfin, and open the title in SoulSync.
 
-**History** and **Stats** widen the drawer. History is SoulSync's own play log: how long, how well and from where, with back to back episodes and album tracks folded into one row that opens to a timeline. Filter by kind, person, playback, server, dates or search. Plex's own history fills in the time before SoulSync started recording. **Stats** sums up 7 days, 30 days, 90 days or a year: hours per day, how plays played and why they were converted, when people play, players, places, people and the most played films, shows, artists and books.
+**History** and **Stats** widen the drawer. History is SoulSync's own play log: how long, how well and from where, with back to back episodes and album tracks folded into one row that opens to a timeline. Filter by kind, person, playback, server, dates or search. Plex's own history fills in the time before SoulSync started recording. **Stats** sums up 7 days, 30 days, 90 days or a year: hours per day, how plays played and why they were converted, when people play, players, places, people and the most played films, shows, artists and books. With the anime folder set, anime has its own hours (and can be what most of the time went to) and a shelf of its own, and TV and Shows leave it out.
 
 > [!TIP]
 > **Settings > Connections > Server Activity** has your upload speed (for the bandwidth bar), the location lookup for remote viewers (asks plex.tv, like Tautulli), how long to keep the play log (forever by default) with a button to clear it, and the ready-made stop messages.
