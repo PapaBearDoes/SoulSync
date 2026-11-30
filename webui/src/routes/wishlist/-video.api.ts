@@ -41,6 +41,8 @@ export interface VideoLibraryName {
   id: number;
   name: string;
   kind: 'movie' | 'show';
+  /** the Anime or Anime 4K library: the Anime tab's filter, not TV's */
+  anime?: boolean;
 }
 
 export function videoLibraryNamesQueryOptions() {
@@ -192,7 +194,7 @@ export function unfollowYoutubeChannel(youtubeId: string): Promise<{ success?: b
 }
 
 export function clearVideoWishlist(
-  kind: 'movie' | 'show' | 'youtube',
+  kind: 'movie' | 'show' | 'anime' | 'youtube',
 ): Promise<{ success?: boolean; removed?: number }> {
   return readJson(apiClient.post('video/wishlist/clear', { json: { kind } }));
 }
