@@ -791,6 +791,8 @@ Follow from anywhere a follow button appears: [detail pages](#vdet-people), [stu
 
 Four tabs: **Shows**, **People**, **Studios** and **Channels** (YouTube channels and playlists), each with its count. The line under the title says what the tab holds; on Shows it says how many aired episodes are missing across how many shows.
 
+With the anime folder set there is an **Anime** tab right after Shows, and Shows leaves anime out. A show you follow is on Anime when it is anime by the library's rule (its files sit in the Anime or Anime 4K library, or, with no files yet, it is anime by type); an airing show you own is judged by its own library row. Anime has the same chips, sort and line under the title as Shows. The **Watchlist** button in the sidebar gets a second, outlined badge for anime beside the usual one, and the two add up to the whole list.
+
 **Shows** holds every show you follow plus every airing show you own. The chips narrow it:
 
 - **Missing episodes**: shows in your library where an episode has aired, is monitored, and has no file.
@@ -853,6 +855,8 @@ It's the video equivalent of a Sonarr/Radarr "Wanted" queue: the single list the
 
 The page has three tabs — **Movies**, **TV** and **YouTube** — and looks and works like the music wishlist. Movies show as posters; shows and channels show as orbs.
 
+With the anime folder set there is an **Anime** tab right after TV, and TV leaves anime out: a show is on Anime when it is anime by the library's rule (its files sit in the Anime or Anime 4K library, or, with no files yet, it is anime by type). Each tab's **Clear all**, **Export** and **Library** filter act on that tab alone; **Search all missing** still searches everything. The **Wishlist** button in the sidebar gets a second, outlined badge for anime episodes beside the usual one, and the two add up to the whole list.
+
 ## Grouped by what's wrong
 
 Everything is grouped by what's holding it up, worst first:
@@ -870,7 +874,7 @@ Click a poster or orb and a panel opens beside it (a drawer on a tablet, a botto
 
 ## Export
 
-**⋯ → Export…** saves the wishlist as **CSV** or **JSON**: everything, **Movies** only or **TV shows** only, previewed before you copy or download it. One row per wanted movie, episode or YouTube video, with its type, title, year, season and episode, air date, TMDB id, status and when it was added.
+**⋯ → Export…** saves the wishlist as **CSV** or **JSON**: everything, **Movies** only, **TV shows** only or (with the anime folder set) **Anime** only, previewed before you copy or download it. One row per wanted movie, episode or YouTube video, with its type, title, year, season and episode, air date, TMDB id, status and when it was added.
 `
         },
         {
