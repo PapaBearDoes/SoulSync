@@ -850,12 +850,15 @@ class TMDBClient:
                             "overview": it.get("overview"), "rating": it.get("vote_average") or None,
                             "poster": (self.POSTER_W + it["poster_path"]) if it.get("poster_path") else None})
             elif mt == "tv":
+                from core.video.anime_hint import tmdb_list_item_suggests_anime
                 out.append({"kind": "show", "tmdb_id": tid, "title": it.get("name"),
                             "year": (it.get("first_air_date") or "")[:4] or None,
                             "date": it.get("first_air_date") or None,
                             "backdrop": (self.BACKDROP_W + it["backdrop_path"]) if it.get("backdrop_path") else None,
                             "overview": it.get("overview"), "rating": it.get("vote_average") or None,
-                            "poster": (self.POSTER_W + it["poster_path"]) if it.get("poster_path") else None})
+                            "poster": (self.POSTER_W + it["poster_path"]) if it.get("poster_path") else None,
+                            # what TMDB's row says about anime (the engine decides)
+                            "tmdb_anime": tmdb_list_item_suggests_anime(it)})
             elif mt == "person":
                 known = [k.get("title") or k.get("name") for k in (it.get("known_for") or [])]
                 out.append({"kind": "person", "tmdb_id": tid, "title": it.get("name"),
@@ -929,7 +932,7 @@ class TMDBClient:
         return {"results": results, "page": d.get("page") or 1,
                 "total_pages": d.get("total_pages") or 0, "total_results": d.get("total_results") or 0}
 
-    def trending(self, window="week", kind=None):
+    def trending(self, window="week", kind=None, page=1):
         """Trending titles. ``kind`` None = mixed movies + shows (/trending/all — the
         search-idle filler + Discover hero slideshow, hence backdrops via _disc_map).
         ``kind`` 'movie' / 'show' hit the dedicated single-type charts (/trending/movie,
@@ -941,7 +944,10 @@ class TMDBClient:
         path = ("/trending/movie/" if kind == "movie"
                 else "/trending/tv/" if kind == "show"
                 else "/trending/all/") + window
-        r = requests.get(self.BASE + path, params={"api_key": self.api_key}, timeout=15)
+        params = {"api_key": self.api_key}
+        if page and int(page) > 1:
+            params["page"] = int(page)
+        r = requests.get(self.BASE + path, params=params, timeout=15)
         r.raise_for_status()
         forced = kind if kind in ("movie", "show") else None
         return self._disc_map((r.json() or {}).get("results"), forced)[:20]
@@ -952,6 +958,7 @@ class TMDBClient:
         type for single-type endpoints; pass None to auto-detect each row's
         media_type (mixed lists like trending). Carries backdrop + overview so the
         Discover hero can render a rich slide."""
+        from core.video.anime_hint import tmdb_list_item_suggests_anime
         out = []
         for it in results or []:
             tid = it.get("id")
@@ -977,6 +984,8 @@ class TMDBClient:
                 "poster": (self.POSTER_W + it["poster_path"]) if it.get("poster_path") else None,
                 "backdrop": (self.BACKDROP_W + it["backdrop_path"]) if it.get("backdrop_path") else None,
             })
+            if not is_movie:   # what TMDB's row says about anime (the engine decides)
+                out[-1]["tmdb_anime"] = tmdb_list_item_suggests_anime(it)
         return out
 
     # canned TMDB lists → (path, forced kind)
