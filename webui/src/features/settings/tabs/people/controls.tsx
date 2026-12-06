@@ -36,6 +36,7 @@ import {
   ratingLabel,
   rowById,
   rowsFor,
+  showRated,
   str,
 } from './model';
 import css from './people.module.css';
@@ -269,8 +270,8 @@ function policyHelp(row: CatalogueRow): string {
         ? 'Require approval sends every episode to your Requests. Follow only: they follow shows, nothing downloads for them.'
         : 'Require approval sends every one to your Requests, even for people whose template says Auto-approve.';
     case 'rating':
-      return row.id.startsWith('tv.')
-        ? 'Same as movies keeps shows at the movie limit for every member.'
+      return showRated(row)
+        ? `Same as movies keeps ${row.id.startsWith('anime.') ? 'anime' : 'shows'} at the movie limit for every member.`
         : 'Titles above it, or with no rating, stay out of sight for every member.';
     case 'count':
       return 'No template or person can go above this. An album, a movie or a season is one ask.';
@@ -333,7 +334,7 @@ function RowControl({
       );
     }
     case 'rating': {
-      const tv = row.id.startsWith('tv.');
+      const tv = showRated(row);
       const values = tv ? ['follow', ...RATINGS] : RATINGS;
       const shown = layer === 'T' ? heldAt(row, value ?? 'any', ceiling) : value;
       return (
