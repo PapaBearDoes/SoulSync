@@ -12,7 +12,7 @@ from core.player import video_playlists as VP
 from core.profile_context import get_current_profile_id
 
 bp = Blueprint("player_video_playlists_api", __name__)
-VIDEO_SECTIONS = ("movies.access", "tv.access")
+VIDEO_SECTIONS = ("movies.access", "tv.access", "anime.access")
 
 
 def _pdb():

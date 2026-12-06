@@ -10,7 +10,7 @@ from core.profile_context import admin_only
 from core.video.subtitles import autosync, sync_preview, translate
 
 bp = Blueprint("subtitle_tools_api", __name__)
-VIEWER_SECTIONS = ("movies.access", "tv.access")
+VIEWER_SECTIONS = ("movies.access", "tv.access", "anime.access")
 
 
 @bp.route("/api/video/subtitles/capabilities", methods=["GET"])
