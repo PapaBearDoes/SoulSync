@@ -1262,11 +1262,20 @@
         return null;
     }
 
-    function setBadge(n) {
+    // n: everything waiting. anime: how many of those are anime asks (the
+    // server says only while there is an anime side). the main badge is the
+    // rest, the anime badge beside it is anime; the two add up to n
+    function setBadge(n, anime) {
         var b = $('[data-video-requests-badge]');
         if (!b) return;
-        b.textContent = n;
-        b.classList.toggle('hidden', !n);
+        var a = Math.max(0, Math.min(Number(anime) || 0, n));
+        b.textContent = n - a;
+        b.classList.toggle('hidden', !(n - a));
+        var ab = $('[data-video-requests-anime-badge]');
+        if (ab) {
+            ab.textContent = a;
+            ab.classList.toggle('hidden', !a);
+        }
         // nothing pending = no button
         var nav = b.closest('.nav-button');
         if (nav) nav.classList.toggle('nav-idle', !n);
@@ -1286,7 +1295,9 @@
                 state.moderator = !!d.moderator;
                 state.seeAll = !!d.see_all;
                 state.acquisition = d.acquisition || null;
-                setBadge(d.pending || 0);
+                setBadge(d.pending || 0, state.rows.filter(function (r) {
+                    return r.status === 'pending' && r.anime;
+                }).length);
                 remember(d);
                 render();
             })
@@ -1912,7 +1923,7 @@
     function pollBadge() {
         fetch('/api/video/requests/counts', { headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) { if (d && d.success) setBadge(d.pending || 0); })
+            .then(function (d) { if (d && d.success) setBadge(d.pending || 0, d.anime || 0); })
             .catch(function () { /* non-critical */ });
     }
 
