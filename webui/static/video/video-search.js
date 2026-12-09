@@ -1518,7 +1518,8 @@
         // while an anime library is usable) says Anime
         var sub = [it.year, it.kind === 'movie' ? 'Movie' : it.anime ? 'Anime' : 'TV'].filter(Boolean).join(' · ');
         var cb = window.VideoGet ? VideoGet.cardButton({ kind: it.kind, tmdbId: it.tmdb_id,
-            libraryId: it.library_id, title: it.title, poster: it.poster, status: it.status, source: source }) : '';
+            libraryId: it.library_id, title: it.title, poster: it.poster, status: it.status, source: source,
+            anime: !!it.anime }) : '';
         return '<a class="vsr-card" href="' + href + '" ' +
             'data-vsr-open="' + it.kind + '" data-vsr-source="' + source + '" data-vsr-id="' + id + '"' +
             statusAttrs(it.kind, it.tmdb_id, owned) + '>' + cb +
