@@ -231,7 +231,8 @@
         var href = '/video-detail/' + source + '/' + it.kind + '/' + id;
         var sub = [it.year, kindWord(it)].filter(Boolean).join(' · ');
         var cb = window.VideoGet ? VideoGet.cardButton({ kind: it.kind, tmdbId: it.tmdb_id,
-            libraryId: it.library_id, title: it.title, poster: it.poster, status: it.status, source: source }) : '';
+            libraryId: it.library_id, title: it.title, poster: it.poster, status: it.status, source: source,
+            anime: !!it.anime }) : '';
         // 'Not interested' — un-owned cards only (you can't be uninterested in what you own).
         var notInt = (!owned && it.tmdb_id) ? '<button class="vsr-notint" type="button" title="Not interested" ' +
             'aria-label="Not interested" data-ig-kind="' + it.kind + '" data-ig-id="' + it.tmdb_id + '" ' +
