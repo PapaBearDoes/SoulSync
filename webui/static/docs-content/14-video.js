@@ -1151,6 +1151,12 @@ Every poster on the video side (Search, Discover, people, studios, More like thi
 The detail page shows the same thing above its buttons, with how far a download is, what each season has for a show, and who asked. Admins see names; members see their own ask and "someone" for everyone else's. **Your requests** there opens the Requests page, where you can follow every ask you made.
 
 Asking for something already on its way is refused, so the queue never gets a duplicate. If someone else already asked and it's still waiting, **Ask too** adds you to that request (it doesn't use up your request limit) so you hear when it's decided. The Seerr compatible API reports the same status.
+
+## Anime
+
+With the anime folder set, an anime show is asked for as anime. Its Request button follows the profile's anime requests switch (Settings > People, after TV shows), the sheet says **Anime** or **Anime episode**, and the quality list is anime's, starting on the profile's anime default or, without one, the anime library's default quality profile. The ask counts against the anime request limit. It is still filed as the show or the episode, so it is approved, picked and followed like any other show.
+
+The Requests page keeps anime apart: the filter has **Anime** and **Anime episodes** beside Movies, TV Shows and Episodes, anime rows say so, and the nav item gets a second badge for the anime asks waiting (the first counts the rest). **Approval settings** gets an **Anime** row. It starts on TV's choice and keeps its own once you save it.
 `
         },
     ]
@@ -1868,7 +1874,8 @@ Base path: \`/api/video\`. Download *triggers* require \`can_download\`; config 
 | POST | \`/watchlist/add\` | Follow a person/studio | can_download |
 | POST | \`/watchlist/remove\` | Unfollow a person/studio | can_download |
 | POST | \`/watchlist/person/{id}/settings\`, \`/watchlist/studio/{id}/settings\` | Per-follow settings | can_download |
-| POST | \`/requests\` | Submit a member request. The request limit counts every ask made in its window, so withdrawing or clearing one doesn't hand it back | video |
+| POST | \`/requests\` | Submit a member request. The request limit counts every ask made in its window, so withdrawing or clearing one doesn't hand it back. \`kind: "anime"\` asks for an anime show (or, with \`season\` and \`episode\`, one of its episodes) under the anime rows; a show that isn't anime is \`400\` | video |
+| GET | \`/requests\`, \`/requests/counts\`, \`/requests/options\` | The list (each show or episode row carries \`anime\`), the nav badge counts (\`anime\` while the anime folder is set), what the request sheet may offer (\`?kind=anime\` answers from the anime rows) | video |
 | POST | \`/requests/{id}/approve\`, \`/requests/{id}/deny\` | Approve / deny a request | admin |
 | DELETE | \`/requests/{id}\` | Withdraw your own request (admins: any) | video |
 | POST | \`/scan/request\`, \`/scan/server\`, \`/scan/stop\` | Trigger / stop a library scan | admin |
