@@ -46,6 +46,9 @@ const SCOPES: Record<ApprovalScope, { id: string; kinds: AcquisitionKind[]; hint
   },
 };
 
+/** the Video card's hint while it carries the anime row */
+const ANIME_VIDEO_HINT = 'What happens next for movie, TV and anime requests. Saves at once.';
+
 /** the store key a kind's change waits under until the page saves */
 export const extraKey = (kind: AcquisitionKind) => `requests.acquisition.${kind}`;
 
@@ -148,7 +151,7 @@ export function ApprovalCard({
     <Card
       id={def.id}
       title="When you approve a request"
-      hint={hint ?? def.hint}
+      hint={hint ?? (scope === 'video' && animeSide ? ANIME_VIDEO_HINT : def.hint)}
       data-approval-scope={scope}
     >
       <div className={s.cardPad}>

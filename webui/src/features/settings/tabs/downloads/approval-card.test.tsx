@@ -180,12 +180,18 @@ describe('fork (PR 4): anime on the Video card', () => {
         .getAllByRole('button', { name: /: download automatically$/ })
         .map((b) => b.getAttribute('aria-label')?.split(':')[0]),
     ).toEqual(['Movies', 'TV', 'Anime']);
+    expect(card('video')!.textContent).toContain(
+      'What happens next for movie, TV and anime requests. Saves at once.',
+    );
   });
 
   it('no anime side, no anime row', async () => {
     render(<ApprovalCard store={store} scope="video" />);
     await waitFor(() => expect(card('video')).toBeTruthy());
     expect(screen.queryByRole('button', { name: 'Anime: I pick the release' })).toBeNull();
+    expect(card('video')!.textContent).toContain(
+      'What happens next for movie and TV requests. Saves at once.',
+    );
   });
 
   it('a TV click saves anime as it shows (R-D4), an anime click only anime', async () => {
