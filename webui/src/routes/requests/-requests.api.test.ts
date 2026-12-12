@@ -9,6 +9,7 @@ import {
   approveMusicRequest,
   declineMusicRequest,
   deleteMusicRequest,
+  fetchAcquisitionModes,
   fetchMusicRequestCounts,
   fetchMusicRequestQuota,
   fetchAwaitingQueue,
@@ -263,6 +264,22 @@ describe('music requests api', () => {
       anime: 'manual',
       audiobook: 'auto',
     });
+  });
+
+  it('reads the modes with whether this viewer may change them', async () => {
+    server.use(
+      http.get('/api/requests/acquisition', () =>
+        HttpResponse.json({ success: true, modes: { tv: 'manual' }, may_change: true }),
+      ),
+    );
+    await expect(fetchAcquisitionModes(1)).resolves.toEqual({
+      modes: { music: 'auto', movie: 'auto', tv: 'manual', audiobook: 'auto' },
+      mayChange: true,
+    });
+    server.use(
+      http.get('/api/requests/acquisition', () => HttpResponse.json({ success: true, modes: {} })),
+    );
+    expect((await fetchAcquisitionModes(3)).mayChange).toBe(false);
   });
 
   it('saves only the kinds that changed', async () => {

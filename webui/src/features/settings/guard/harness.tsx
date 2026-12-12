@@ -14,6 +14,7 @@ import { SettingsPage } from '../settings-page';
 import { settingsStore } from '../settings-store';
 import * as shellModule from '../shell';
 import { servicesModel } from '../tabs/connections-services';
+import { approvalModes } from '../tabs/downloads/approval-modes';
 import { resetLibraryIndexers } from '../tabs/library-video-folders';
 import { videoDownloads } from '../tabs/video-downloads';
 import { videoKeys } from '../tabs/video-keys';
@@ -133,6 +134,7 @@ export function uninstallWorld() {
  *  video side's models load once a page and would keep the last mount's answers */
 function resetModels() {
   videoDownloads.reset();
+  approvalModes.reset();
   videoKeys.reset();
   videoOrganization.resetState();
   videoPrefs.reset();
