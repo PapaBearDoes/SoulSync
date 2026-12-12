@@ -23,6 +23,7 @@ import {
 } from '../source-panels-more';
 import { useVideoDownloads, videoDownloads } from '../video-downloads';
 import { VideoSeedingGoals, VideoUsenetBlocks } from '../video-source-blocks';
+import { ApprovalCard } from './approval-card';
 import { MusicBehaviour, VideoBehaviour } from './behaviour-view';
 
 export type PolicyScope = 'shared' | 'music' | 'video' | 'audiobooks';
@@ -203,6 +204,7 @@ export function PoliciesView({
       <div id="stg-behaviour-music" role="tabpanel" aria-label="Music" hidden={scope !== 'music'}>
         <div className={s.cards}>
           <MusicBehaviour store={store} />
+          <ApprovalCard store={store} scope="music" />
           <Card
             title="Music torrent seeding and retention"
             hint="When completed music torrents are released from your client (imported library files are never touched)"
@@ -222,6 +224,7 @@ export function PoliciesView({
       <div id="stg-behaviour-video" role="tabpanel" aria-label="Video" hidden={scope !== 'video'}>
         <div className={s.cards}>
           <VideoBehaviour />
+          <ApprovalCard store={store} scope="video" />
           <Card
             title="Video torrent seeding and per-indexer goals"
             hint="Global video seed goals plus tracker-specific ratio, hours, and season-pack overrides. Saves at once."
@@ -245,6 +248,7 @@ export function PoliciesView({
         hidden={scope !== 'audiobooks'}
       >
         <div className={s.cards}>
+          <ApprovalCard store={store} scope="audiobooks" />
           <Card
             title="Audiobook torrent seeding and retention"
             hint="Dedicated seeding rules for audiobook downloads, separate from Music and Video"
