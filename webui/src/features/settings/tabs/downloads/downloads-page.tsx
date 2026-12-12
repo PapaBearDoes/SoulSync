@@ -16,6 +16,7 @@ import { aboutOf } from '../about';
 import { CHAIN_KINDS, type SourcesModel, sourcesModel } from '../sources-model';
 import { MusicBehaviour, VideoBehaviour } from './behaviour-view';
 import { FilteringView } from './filtering-view';
+import { ApprovalCard } from './lazy-approval-card';
 import { SourcePanelsHome, SourceSheet, SourcesView } from './sources-view';
 
 const TAB = 'downloads';
@@ -165,11 +166,19 @@ export function DownloadsPage(props: SettingsTabProps & { model?: SourcesModel }
         <div id="stg-behaviour-music" role="tabpanel" aria-label="Music" hidden={kind !== 'music'}>
           <div className={s.cards}>
             <MusicBehaviour store={store} />
+            {/* fork: no Policies before the restack, so Audiobooks rides Music (AB-D4) */}
+            <ApprovalCard
+              store={store}
+              scope="music"
+              kinds={['music', 'audiobook']}
+              hint="What happens next for music and audiobook requests. Saves with the page."
+            />
           </div>
         </div>
         <div id="stg-behaviour-video" role="tabpanel" aria-label="Video" hidden={kind !== 'video'}>
           <div className={s.cards}>
             <VideoBehaviour />
+            <ApprovalCard store={store} scope="video" />
           </div>
         </div>
       </ViewPanel>

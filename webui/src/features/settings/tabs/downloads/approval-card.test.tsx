@@ -8,11 +8,13 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { nav } from '../../nav';
 import { createSettingsStore, type SettingsStore } from '../../settings-store';
+import { createSourcesModel } from '../sources-model';
 import { videoDownloads } from '../video-downloads';
 import { ApprovalCard } from './approval-card';
 import { approvalModes } from './approval-modes';
-import { PoliciesView } from './policies-view';
+import { DownloadsPage } from './downloads-page';
 
 type Shell = Window & {
   _settingsAutosaveOff?: boolean;
@@ -20,7 +22,7 @@ type Shell = Window & {
 };
 const shell = window as Shell;
 
-const AUTO = { music: 'auto', movie: 'auto', tv: 'auto', audiobook: 'auto' };
+const AUTO = { music: 'auto', movie: 'auto', tv: 'auto', anime: 'auto', audiobook: 'auto' };
 
 let store: SettingsStore;
 let answer: { status: number; body: unknown };
@@ -72,22 +74,22 @@ const card = (scope: string) => document.getElementById(`stg-approval-${scope}`)
 const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
 
 describe('which rows each scope holds', () => {
-  it('Music holds Music, Video holds Movies and TV, Audiobooks holds Audiobooks, Shared none', async () => {
-    render(<PoliciesView store={store} scope="music" onScopeChange={() => undefined} />);
+  it('fork: Behaviour > Music holds Music and Audiobooks, Behaviour > Video Movies and TV', async () => {
+    nav.reset();
+    act(() => nav.go('downloads', 'behaviour'));
+    const model = createSourcesModel({ store, autoTestDelay: 60_000 });
+    render(<DownloadsPage store={store} model={model} opened={1} active />);
     await waitFor(() => expect(card('music')).toBeTruthy());
     const rows = (scope: string) =>
       within(card(scope)!)
         .getAllByRole('button', { name: /: download automatically$/, hidden: true })
         .map((b) => b.getAttribute('aria-label')?.split(':')[0]);
-    expect(rows('music')).toEqual(['Music']);
+    expect(rows('music')).toEqual(['Music', 'Audiobooks']);
     expect(rows('video')).toEqual(['Movies', 'TV']);
-    expect(rows('audiobooks')).toEqual(['Audiobooks']);
-    // each card sits on its own scope's panel
     expect(card('music')!.closest('#stg-behaviour-music')).toBeTruthy();
     expect(card('video')!.closest('#stg-behaviour-video')).toBeTruthy();
-    expect(card('audiobooks')!.closest('#stg-behaviour-audiobooks')).toBeTruthy();
-    expect(document.querySelector('#stg-behaviour-shared [data-approval-scope]')).toBeNull();
-    expect(card('music')!.textContent).toContain('When you approve a request');
+    expect(card('audiobooks')).toBeNull();
+    expect(card('music')!.textContent).toContain('music and audiobook requests');
   });
 
   it('shows no card to someone who may not change it', async () => {
@@ -162,6 +164,43 @@ describe('Music and Audiobooks save with the page', () => {
     expect(store.hasPending()).toBe(true);
     expect(pressed('Music: I pick the release')).toBe('true');
     expect(approvalModes.get().modes?.music).toBe('auto');
+  });
+});
+
+describe('fork (PR 4): anime on the Video card', () => {
+  it('shows anime with TV only while there is an anime side', async () => {
+    answer = {
+      status: 200,
+      body: { success: true, modes: AUTO, may_change: true, anime_side: true },
+    };
+    render(<ApprovalCard store={store} scope="video" />);
+    await waitFor(() => expect(card('video')).toBeTruthy());
+    expect(
+      within(card('video')!)
+        .getAllByRole('button', { name: /: download automatically$/ })
+        .map((b) => b.getAttribute('aria-label')?.split(':')[0]),
+    ).toEqual(['Movies', 'TV', 'Anime']);
+  });
+
+  it('no anime side, no anime row', async () => {
+    render(<ApprovalCard store={store} scope="video" />);
+    await waitFor(() => expect(card('video')).toBeTruthy());
+    expect(screen.queryByRole('button', { name: 'Anime: I pick the release' })).toBeNull();
+  });
+
+  it('a TV click saves anime as it shows (R-D4), an anime click only anime', async () => {
+    answer = {
+      status: 200,
+      body: { success: true, modes: AUTO, may_change: true, anime_side: true },
+    };
+    render(<ApprovalCard store={store} scope="video" />);
+    await waitFor(() => expect(card('video')).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'TV: I pick the release' }));
+    await waitFor(() => expect(puts).toEqual([{ modes: { tv: 'manual', anime: 'auto' } }]));
+    await waitFor(() => expect(pressed('TV: I pick the release')).toBe('true'));
+    expect(pressed('Anime: download automatically')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Anime: I pick the release' }));
+    await waitFor(() => expect(puts[1]).toEqual({ modes: { anime: 'manual' } }));
   });
 });
 

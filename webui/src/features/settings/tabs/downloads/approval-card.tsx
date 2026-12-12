@@ -63,7 +63,7 @@ export function ApprovalCard({
   kinds?: AcquisitionKind[];
   hint?: string;
 }) {
-  const { modes, mayChange } = useApprovalModes();
+  const { modes, mayChange, animeSide } = useApprovalModes();
   // the page's settings loaded again: so is this
   const loads = useSyncExternalStore(store.subscribe, () => store.getState().loads);
   // a save went out (or failed): what waits is drawn again
@@ -79,7 +79,11 @@ export function ApprovalCard({
   if (!modes || !mayChange) return null;
 
   const def = SCOPES[scope];
-  const want = kinds ?? def.kinds;
+  // fork (PR 4): anime's row sits with TV on Video while there is an anime side
+  const want = [
+    ...(kinds ?? def.kinds),
+    ...(scope === 'video' && animeSide ? ['anime' as const] : []),
+  ];
   const rows = ACQUISITION_ROWS.filter((row) => want.includes(row.kind));
   const atOnce = scope === 'video';
 
@@ -97,10 +101,14 @@ export function ApprovalCard({
 
   async function saveNow(kind: AcquisitionKind, mode: AcquisitionMode) {
     const before = modes![kind];
-    approvalModes.setModes({ ...modes!, [kind]: mode });
+    // R-D4 (PR 4): anime reads TV's until its own is saved, so a TV change
+    // saves anime's row as shown, or anime would quietly follow TV
+    const send: Partial<AcquisitionModes> =
+      kind === 'tv' && animeSide ? { tv: mode, anime: shown.anime } : { [kind]: mode };
+    approvalModes.setModes({ ...modes!, ...send });
     setSaving(true);
     try {
-      approvalModes.setModes(await saveAcquisitionModes(viewerId(), { [kind]: mode }));
+      approvalModes.setModes(await saveAcquisitionModes(viewerId(), send));
       told();
     } catch (error) {
       const now = approvalModes.get().modes;

@@ -13599,6 +13599,34 @@
       "sides": ["music", "video"],
       "scenario": "music"
     },
+    "#stg-approval-music \"Music: download automatically\"": {
+      "label": "Music: download automatically",
+      "anchor": "stg-approval-music",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-music \"Music: I pick the release\"": {
+      "label": "Music: I pick the release",
+      "anchor": "stg-approval-music",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-music \"Audiobooks: download automatically\"": {
+      "label": "Audiobooks: download automatically",
+      "anchor": "stg-approval-music",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-music \"Audiobooks: I pick the release\"": {
+      "label": "Audiobooks: I pick the release",
+      "anchor": "stg-approval-music",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
     "#video-redownload-failed-group \"More about this setting\"": {
       "label": "More about this setting",
       "anchor": "video-redownload-failed-group",
@@ -13785,6 +13813,34 @@
       "label": "More about this setting",
       "anchor": "stg-behaviour-video",
       "count": 2,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-video \"Movies: download automatically\"": {
+      "label": "Movies: download automatically",
+      "anchor": "stg-approval-video",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-video \"Movies: I pick the release\"": {
+      "label": "Movies: I pick the release",
+      "anchor": "stg-approval-video",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-video \"TV: download automatically\"": {
+      "label": "TV: download automatically",
+      "anchor": "stg-approval-video",
+      "count": 1,
+      "sides": ["music", "video"],
+      "scenario": "music"
+    },
+    "#stg-approval-video \"TV: I pick the release\"": {
+      "label": "TV: I pick the release",
+      "anchor": "stg-approval-video",
+      "count": 1,
       "sides": ["music", "video"],
       "scenario": "music"
     },
